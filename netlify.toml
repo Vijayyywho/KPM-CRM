@@ -6,6 +6,7 @@
   from = "/clickup-api/*"
   to = "/.netlify/functions/clickup-api/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/*"
