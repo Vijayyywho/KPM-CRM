@@ -1,0 +1,12 @@
+{
+    "rewrites": [
+        {
+            "source": "/clickup-api/:path*",
+            "destination": "/api/clickup-api?path=:path*"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/"
+        }
+    ]
+}
