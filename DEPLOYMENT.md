@@ -36,8 +36,15 @@ Since you are already using Firebase for your database, you can keep everything 
     firebase deploy --only hosting
     ```
 
-## Option 3: Netlify (Great alternative)
-Similar to Vercel, it offers a powerful free tier and easy GitHub integration.
+## Option 3: Netlify (Best for Security & Functions)
+Netlify allows you to hide your API keys using serverless functions.
+
+1.  **Repository**: Push your code to GitHub.
+2.  **Redirects**: I've already created `netlify.toml` which proxies `/clickup-api/*` to a secure function.
+3.  **Environment Variables**:
+    - Go to **Site Settings** > **Environment variables**.
+    - Add `CLICKUP_API_KEY` (without the `VITE_` prefix). This keeps it hidden from the browser.
+4.  **Deploy**: Netlify will automatically detect the `netlify/functions` folder and deploy the proxy.
 
 ---
 

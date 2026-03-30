@@ -2,6 +2,8 @@
 import { TaskStatus } from '../types';
 
 // Map ClickUp granular statuses to our Dashboard UI
+const CLICKUP_BASE_URL = '/clickup-api';
+
 export function mapClickUpStatusToDashboardStatus(clickupStatus: string): TaskStatus {
     const status = clickupStatus.toLowerCase().trim();
 
@@ -86,7 +88,7 @@ export async function getClickUpList(listId: string, bypassCache: boolean = fals
     const apiKey = getClickUpKey();
     if (!apiKey) throw new Error("ClickUp API Key not found. Please add it to your profile settings.");
 
-    const response = await fetch(`/clickup-api/list/${listId}`, {
+    const response = await fetch(`${CLICKUP_BASE_URL}/list/${listId}`, {
         method: 'GET',
         headers: { Authorization: apiKey }
     });
@@ -107,7 +109,7 @@ export async function fetchClickUpFolder(folderId: string, bypassCache: boolean 
     const apiKey = getClickUpKey();
     if (!apiKey) throw new Error("ClickUp API Key not found.");
 
-    const response = await fetch(`/clickup-api/folder/${folderId}`, {
+    const response = await fetch(`${CLICKUP_BASE_URL}/folder/${folderId}`, {
         method: 'GET',
         headers: { Authorization: apiKey }
     });
@@ -133,7 +135,7 @@ export async function getClientTasks(listId: string, bypassCache: boolean = fals
     let hasMore = true;
 
     while (hasMore) {
-        const response = await fetch(`/clickup-api/list/${listId}/task?page=${page}&limit=100&include_subtasks=true&include_closed=true`, {
+        const response = await fetch(`${CLICKUP_BASE_URL}/list/${listId}/task?page=${page}&limit=100&include_subtasks=true&include_closed=true`, {
             method: 'GET',
             headers: { Authorization: apiKey }
         });
@@ -167,7 +169,7 @@ export async function getSpaceLists(spaceId: string, bypassCache: boolean = fals
 
     // Folderless lists
     try {
-        const listRes = await fetch(`/clickup-api/space/${spaceId}/list`, { headers: { Authorization: apiKey } });
+        const listRes = await fetch(`${CLICKUP_BASE_URL}/space/${spaceId}/list`, { headers: { Authorization: apiKey } });
         if (listRes.ok) {
             const listData = await listRes.json();
             allLists = listData.lists || [];
@@ -176,13 +178,13 @@ export async function getSpaceLists(spaceId: string, bypassCache: boolean = fals
 
     // Folders
     try {
-        const folderRes = await fetch(`/clickup-api/space/${spaceId}/folder`, { headers: { Authorization: apiKey } });
+        const folderRes = await fetch(`${CLICKUP_BASE_URL}/space/${spaceId}/folder`, { headers: { Authorization: apiKey } });
         if (folderRes.ok) {
             const folderData = await folderRes.json();
             const folders = folderData.folders || [];
 
             const folderPromises = folders.map(async (folder: any) => {
-                const res = await fetch(`/clickup-api/folder/${folder.id}/list`, { headers: { Authorization: apiKey } });
+                const res = await fetch(`${CLICKUP_BASE_URL}/folder/${folder.id}/list`, { headers: { Authorization: apiKey } });
                 if (!res.ok) return [];
                 const data = await res.json();
                 return (data.lists || []).map((l: any) => ({ ...l, folderName: folder.name }));
@@ -211,7 +213,7 @@ export async function getSpaceTasks(spaceId: string, bypassCache: boolean = fals
     let hasMore = true;
 
     while (hasMore) {
-        const response = await fetch(`/clickup-api/space/${spaceId}/task?page=${page}&limit=100&include_subtasks=true&include_closed=true`, {
+        const response = await fetch(`${CLICKUP_BASE_URL}/space/${spaceId}/task?page=${page}&limit=100&include_subtasks=true&include_closed=true`, {
             method: 'GET',
             headers: { Authorization: apiKey }
         });
@@ -242,7 +244,7 @@ export async function getUnifiedWorkspace(id: string, bypassCache: boolean = fal
         } catch (err) {
             try {
                 const apiKey = getClickUpKey();
-                const res = await fetch(`/clickup-api/space/${id}`, { headers: { Authorization: apiKey || '' } });
+                const res = await fetch(`${CLICKUP_BASE_URL}/space/${id}`, { headers: { Authorization: apiKey || '' } });
                 if (res.ok) {
                     const space = await res.json();
                     return { type: 'space', data: space };
@@ -262,21 +264,21 @@ export async function getUnifiedTasks(id: string, type: string, bypassCache: boo
     let listIds: string[] = [];
 
     if (type === 'folder') {
-        const listsRes = await fetch(`/clickup-api/folder/${id}/list`, { headers: { Authorization: apiKey || '' } });
+        const listsRes = await fetch(`${CLICKUP_BASE_URL}/folder/${id}/list`, { headers: { Authorization: apiKey || '' } });
         if (listsRes.ok) {
             const listsData = await listsRes.json();
             listIds = (listsData.lists || []).map((l: any) => l.id);
         }
     } else if (type === 'space') {
         const [foldersRes, listsRes] = await Promise.all([
-            fetch(`/clickup-api/space/${id}/folder`, { headers: { Authorization: apiKey || '' } }),
-            fetch(`/clickup-api/space/${id}/list`, { headers: { Authorization: apiKey || '' } })
+            fetch(`${CLICKUP_BASE_URL}/space/${id}/folder`, { headers: { Authorization: apiKey || '' } }),
+            fetch(`${CLICKUP_BASE_URL}/space/${id}/list`, { headers: { Authorization: apiKey || '' } })
         ]);
 
         if (foldersRes.ok) {
             const foldersData = await foldersRes.json();
             const folderPromises = (foldersData.folders || []).map((f: any) =>
-                fetch(`/clickup-api/folder/${f.id}/list`, { headers: { Authorization: apiKey || '' } }).then(r => r.json())
+                fetch(`${CLICKUP_BASE_URL}/folder/${f.id}/list`, { headers: { Authorization: apiKey || '' } }).then(r => r.json())
             );
             const folderLists = await Promise.all(folderPromises);
             folderLists.forEach(fl => { listIds.push(...(fl.lists || []).map((l: any) => l.id)); });
