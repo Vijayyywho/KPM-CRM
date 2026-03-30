@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the dashboard",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "A client managed by the agency",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "company": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "website": { "type": "string" },
+        "instagram": { "type": "string" },
+        "clientType": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Expired", "Archived"] },
+        "joinDate": { "type": "string", "format": "date-time" },
+        "onboardingDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "monthlyAmount": { "type": "number" },
+        "platforms": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "address": {
+          "type": "object",
+          "properties": {
+            "businessName": { "type": "string" },
+            "streetAddress": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "pincode": { "type": "string" }
+          }
+        },
+        "postsPerMonth": { "type": "number" },
+        "reelsPerMonth": { "type": "number" },
+        "shootsPerMonth": { "type": "number" },
+        "posts": { "type": "array" },
+        "reels": { "type": "array" },
+        "shoots": { "type": "array" },
+        "addOns": { "type": "array" },
+        "historicalPayments": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "company", "status", "monthlyAmount"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Users authorized to access the dashboard"
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Clients managed by the agency"
+    }
+  }
+}

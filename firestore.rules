@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - email: string (required)
+    //   - role: string (required, 'admin')
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: clients
+    // Document ID: {clientId}
+    // Fields:
+    //   - name: string (required)
+    //   - company: string (required)
+    //   - status: string (required, 'Active' | 'Expired' | 'Archived')
+    //   - monthlyAmount: number (required)
+    //   - email: string
+    //   - phone: string
+    //   - website: string
+    //   - instagram: string
+    //   - clientType: string
+    //   - joinDate: string
+    //   - onboardingDate: string
+    //   - expiryDate: string
+    //   - platforms: list
+    //   - address: map
+    //   - postsPerMonth: number
+    //   - reelsPerMonth: number
+    //   - shootsPerMonth: number
+    //   - posts: list
+    //   - reels: list
+    //   - shoots: list
+    //   - addOns: list
+    //   - historicalPayments: bool
+    //   - createdAt: timestamp
+    //   - updatedAt: timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+             data.email is string && data.email.size() > 0 && data.email.size() < 100 &&
+             data.role == 'admin' &&
+             data.createdAt is timestamp;
+    }
+    
+    function isValidClient(data) {
+      return data.keys().hasAll(['name', 'company', 'status', 'monthlyAmount']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 150 &&
+             data.company is string && data.company.size() > 0 && data.company.size() < 150 &&
+             data.status in ['Active', 'Expired', 'Archived'] &&
+             data.monthlyAmount is number && data.monthlyAmount >= 0 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 100)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('website' in data) || (data.website is string && data.website.size() <= 200)) &&
+             (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 100)) &&
+             (!('clientType' in data) || (data.clientType is string && data.clientType.size() <= 100)) &&
+             (!('joinDate' in data) || (data.joinDate is string && data.joinDate.size() <= 30)) &&
+             (!('onboardingDate' in data) || (data.onboardingDate is string && data.onboardingDate.size() <= 30)) &&
+             (!('expiryDate' in data) || (data.expiryDate is string && data.expiryDate.size() <= 30)) &&
+             (!('platforms' in data) || (data.platforms is list && data.platforms.size() <= 20)) &&
+             (!('address' in data) || (data.address is map)) &&
+             (!('postsPerMonth' in data) || (data.postsPerMonth is number && data.postsPerMonth >= 0)) &&
+             (!('reelsPerMonth' in data) || (data.reelsPerMonth is number && data.reelsPerMonth >= 0)) &&
+             (!('shootsPerMonth' in data) || (data.shootsPerMonth is number && data.shootsPerMonth >= 0)) &&
+             (!('posts' in data) || (data.posts is list && data.posts.size() <= 1000)) &&
+             (!('reels' in data) || (data.reels is list && data.reels.size() <= 1000)) &&
+             (!('shoots' in data) || (data.shoots is list && data.shoots.size() <= 1000)) &&
+             (!('addOns' in data) || (data.addOns is list && data.addOns.size() <= 1000)) &&
+             (!('historicalPayments' in data) || (data.historicalPayments is bool)) &&
+             (!('createdAt' in data) || (data.createdAt is timestamp)) &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    // ===============================================================
+    // Rules - Broad Access for Debugging / Internal Tooling
+    // ===============================================================
+    
+    match /users/{document=**} { allow read, write: if true; }
+    match /clients/{document=**} { allow read, write: if true; }
+    match /clients_meta/{document=**} { allow read, write: if true; }
+    match /clients_master/{document=**} { allow read, write: if true; }
+    match /services/{document=**} { allow read, write: if true; }
+    match /payments/{document=**} { allow read, write: if true; }
+    match /quotations/{document=**} { allow read, write: if true; }
+    match /invoices/{document=**} { allow read, write: if true; }
+    match /Invoices/{document=**} { allow read, write: if true; }
+    match /settings/{document=**} { allow read, write: if true; }
+    match /weekly_trackers/{document=**} { allow read, write: if true; }
+    match /contracts/{document=**} { allow read, write: if true; }
+    match /contract/{document=**} { allow read, write: if true; }
+    match /Contracts/{document=**} { allow read, write: if true; }
+    match /contracts_docs/{document=**} { allow read, write: if true; }
+    match /activity_logs/{document=**} { allow read, write: if true; }
+  }
+}
